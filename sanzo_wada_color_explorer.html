@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanzo Wada — Dictionary of Color Combinations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            washi: {
+              50: '#FAF8F5',
+              100: '#F3EFEA',
+              200: '#E6DFD5',
+              300: '#D3C8B8',
+              800: '#3B3630',
+              900: '#1C1A18',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1A18;
+    }
+    .swatch-shadow {
+      box-shadow: inset 0 0 0 1px rgba(28, 26, 24, 0.08);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3EFEA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D3C8B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5A692;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-washi-900 selection:text-washi-50">
+
+  <!-- Top Header -->
+  <header class="border-b border-washi-200 bg-washi-50/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-washi-900"></span>
+          <h1 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-washi-900">
+            Sanzo Wada
+          </h1>
+          <span class="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-washi-200/70 text-washi-800">
+            配色総鑑 • 1933
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-washi-800/80 mt-0.5">
+          Select one or two pigments to discover historical color combinations
+        </p>
+      </div>
+
+      <!-- Dataset Status & Quick Actions -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="dataset-badge" class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-lg bg-washi-100 text-washi-800 border border-washi-200">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="status-text">Loading archive…</span>
+        </span>
+        <button id="random-combo-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-washi-900 text-washi-50 hover:bg-washi-800 transition-colors cursor-pointer">
+          Surprise Me
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Active Selection Bar (1 or 2 Colors + Filters) -->
+    <section class="bg-white rounded-2xl border border-washi-200 p-4 sm:p-5 shadow-sm mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+        <!-- Selected Color Slots -->
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-washi-800/70">
+              Active Pigment Filter (Pick 1 or 2)
+            </span>
+            <button id="clear-selection-btn" class="hidden text-xs font-medium text-rose-700 hover:text-rose-900 underline underline-offset-2 cursor-pointer">
+              Clear all
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Slot 1 -->
+            <div id="slot-0" class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-washi-300 bg-washi-50/60 min-h-[58px] transition-all">
+              <div class="w-9 h-9 rounded-lg bg-washi-200/60 flex items-center justify-center text-washi-800/50 text-xs font-mono shrink-0">
+                1
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-washi-800/70">Primary Color</p>
+                <p class="text-[11px] text-washi-800/50 truncate">Choose any swatch below</p>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div id="slot-1" class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-washi-300 bg-washi-50/60 min-h-[58px] transition-all">
+              <div class="w-9 h-9 rounded-lg bg-washi-200/60 flex items-center justify-center text-washi-800/50 text-xs font-mono shrink-0">
+                2
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-washi-800/70">Secondary Color (Optional)</p>
+                <p class="text-[11px] text-washi-800/50 truncate">Narrow down pairings</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combination Size & Contrast Filters -->
+        <div class="flex flex-col sm:flex-row lg:flex-col justify-between gap-3 pt-3 lg:pt-0 lg:pl-5 lg:border-l border-washi-200 shrink-0">
+          <div>
+            <span class="block text-xs font-mono uppercase tracking-wider text-washi-800/70 mb-1.5">
+              Palette Size
+            </span>
+            <div class="grid grid-cols-4 gap-1.5 bg-washi-100 p-1 rounded-xl">
+              <button data-size="all" class="size-filter-btn active py-1.5 px-2 text-xs font-medium rounded-lg bg-white text-washi-900 shadow-sm transition-all cursor-pointer">All</button>
+              <button data-size="2" class="size-filter-btn py-1.5 px-2 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">Duo (2)</button>
+              <button data-size="3" class="size-filter-btn py-1.5 px-2 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">Trio (3)</button>
+              <button data-size="4" class="size-filter-btn py-1.5 px-2 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">Quartet (4)</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <label for="wcag-toggle" class="text-xs font-medium text-washi-800 flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="wcag-toggle" class="rounded border-washi-300 text-washi-900 focus:ring-washi-900 cursor-pointer">
+              <span>WCAG AA Contrast Only (≥ 4.5)</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Proportional Split Visualizer (80 / 10 / 5 / 2.5 / 2.5%) -->
+    <section id="split-visualizer-section" class="bg-white rounded-2xl border border-washi-200 p-4 sm:p-6 shadow-sm mb-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-washi-200">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-washi-100 text-washi-800">
+              Proportional Study
+            </span>
+            <span id="viz-combo-label" class="text-xs font-mono text-washi-800/70">Combination No. 1</span>
+          </div>
+          <h2 class="font-serif text-xl sm:text-2xl font-semibold text-washi-900 mt-1">
+            80 / 10 / 5 / 2.5 / 2.5% Split Visualizer
+          </h2>
+          <p class="text-xs text-washi-800/70 mt-0.5">
+            5-color hierarchical breakdown (derived with tonal accents for 2–4 color plates). Rotate roles or switch display modes.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Display Mode Selector -->
+          <div class="inline-flex bg-washi-100 p-1 rounded-xl border border-washi-200/70">
+            <button data-viz-mode="bands" class="viz-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-white text-washi-900 shadow-sm transition-all cursor-pointer">
+              Proportional Bands
+            </button>
+            <button data-viz-mode="editorial" class="viz-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">
+              Editorial UI
+            </button>
+            <button data-viz-mode="bento" class="viz-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">
+              Modular Grid
+            </button>
+          </div>
+
+          <button id="viz-rotate-btn" class="px-3 py-2 rounded-xl border border-washi-200 bg-washi-50 hover:bg-washi-100 text-xs font-medium text-washi-900 transition-colors cursor-pointer flex items-center gap-1.5" title="Shift which color holds the 80% dominant area">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Rotate 80%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Area -->
+      <div id="viz-stage" class="mt-5">
+        <!-- Rendered dynamically by renderSplitVisualizer() -->
+      </div>
+
+      <!-- 5-Slot Role Legend -->
+      <div id="viz-legend" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 pt-4 border-t border-washi-100">
+        <!-- 80%, 10%, 5%, 2.5%, 2.5% swatches injected here -->
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace: Swatch Picker + Combinations Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Panel: Swatch Index (5 cols on lg) -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl border border-washi-200 p-4 sm:p-5 shadow-sm lg:sticky lg:top-24">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="font-serif text-xl font-semibold text-washi-900">Swatch Index</h2>
+          <span id="swatch-count" class="text-xs font-mono text-washi-800/70">159 colors</span>
+        </div>
+
+        <!-- Search & Swatch Book Filter -->
+        <div class="space-y-2.5 mb-4">
+          <div class="relative">
+            <input
+              type="text"
+              id="swatch-search"
+              placeholder="Search pigment name or #hex…"
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-washi-200 bg-washi-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-washi-900/20 focus:border-washi-900 transition-all"
+            />
+            <svg class="w-4 h-4 text-washi-800/50 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Swatch Chapter Tabs -->
+          <select id="book-filter" class="w-full text-xs font-medium py-2 px-3 rounded-xl border border-washi-200 bg-washi-50/70 text-washi-900 focus:outline-none focus:border-washi-900 cursor-pointer">
+            <option value="all">All Swatch Chapters (Books 1–6)</option>
+            <option value="1">Book 1: Pinks, Reds & Red-Purples</option>
+            <option value="2">Book 2: Yellows, Oranges, Ochres & Browns</option>
+            <option value="3">Book 3: Yellow-Greens & Greens</option>
+            <option value="4">Book 4: Blue-Greens, Cyans & Blues</option>
+            <option value="5">Book 5: Lavenders, Violets & Purples</option>
+            <option value="6">Book 6: Neutrals & Achromatics</option>
+          </select>
+
+          <!-- Co-occurrence helper banner when 1 color is selected -->
+          <div id="cooccurrence-hint" class="hidden text-[11px] bg-washi-100/90 text-washi-800 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+            <span>Highlighting colors paired with <strong id="hint-color-name"></strong></span>
+            <label class="inline-flex items-center gap-1 cursor-pointer shrink-0 font-medium">
+              <input type="checkbox" id="compatible-only-toggle" checked class="rounded border-washi-300 text-washi-900 cursor-pointer">
+              <span>Compatible only</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Swatch Grid -->
+        <div id="swatch-grid" class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 gap-2 max-h-[54vh] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+
+      <!-- Right Panel: Matching Combinations (7 cols on lg) -->
+      <section class="lg:col-span-7">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <div>
+            <h2 id="results-heading" class="font-serif text-2xl font-semibold text-washi-900">
+              All Combinations
+            </h2>
+            <p id="results-subheading" class="text-xs text-washi-800/70">
+              Showing plates from Vol. 1 (Haishoku Sōkan)
+            </p>
+          </div>
+          <span id="combo-count" class="text-xs font-mono px-2.5 py-1 rounded-full bg-washi-200/70 text-washi-900 font-medium">
+            0 plates
+          </span>
+        </div>
+
+        <!-- Combinations List -->
+        <div id="combinations-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-washi-200 p-10 text-center">
+          <p class="font-serif text-xl text-washi-900 mb-1">No matching plates found</p>
+          <p class="text-xs text-washi-800/70 max-w-sm mx-auto mb-4">
+            Try clearing one of your selected colors or resetting the palette size and contrast filters.
+          </p>
+          <button id="empty-reset-btn" class="text-xs font-medium px-4 py-2 rounded-xl bg-washi-900 text-washi-50 hover:bg-washi-800 transition-colors cursor-pointer">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-washi-900 text-washi-50 text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <span id="toast-swatch" class="w-3 h-3 rounded-full border border-white/30"></span>
+      <span id="toast-message">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Combination Detail & Token Export Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-washi-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-washi-200 max-w-lg w-full p-5 sm:p-6 shadow-xl relative">
+      <button id="close-modal-btn" class="absolute top-4 right-4 p-2 rounded-lg text-washi-800/60 hover:text-washi-900 hover:bg-washi-100 cursor-pointer" aria-label="Close modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="mb-4">
+        <span id="modal-badge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-washi-100 text-washi-800">
+          Combination #1
+        </span>
+        <h3 id="modal-title" class="font-serif text-2xl font-semibold text-washi-900 mt-1">
+          Plate Details
+        </h3>
+      </div>
+
+      <!-- Large Color Strips -->
+      <div id="modal-swatches" class="h-28 rounded-xl overflow-hidden flex swatch-shadow mb-4"></div>
+
+      <!-- Color Breakdown -->
+      <div id="modal-color-list" class="space-y-2 mb-5"></div>
+
+      <!-- CSS Variables Export -->
+      <div class="bg-washi-50 rounded-xl p-3 border border-washi-200">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-washi-800/70">CSS Custom Properties</span>
+          <button id="copy-css-btn" class="text-xs font-medium text-washi-900 hover:underline cursor-pointer">
+            Copy CSS
+          </button>
+        </div>
+        <pre id="modal-css-code" class="text-[11px] font-mono text-washi-800 overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Curated offline fallback subset (ICC-calibrated Sanzo Wada Vol. 1 colors & combinations)
+    // Automatically overridden when https://sanzo-wada.dmbk.io/assets/colors.json is reachable.
+    const FALLBACK_COLORS_JSON = [
+      { name: "Hermosa Pink", swatch: 0, cmyk: [0, 30, 6, 0], rgb: [249, 193, 206], hex: "#f9c1ce", combinations: [1, 14, 121, 241] },
+      { name: "Corinthian Pink", swatch: 0, cmyk: [0, 36, 15, 0], rgb: [242, 178, 184], hex: "#f2b2b8", combinations: [27, 134, 248] },
+      { name: "Cameo Pink", swatch: 0, cmyk: [0, 34, 10, 0], rgb: [245, 184, 196], hex: "#f5b8c4", combinations: [2, 122, 241] },
+      { name: "Spinel Red", swatch: 0, cmyk: [10, 88, 36, 0], rgb: [214, 65, 113], hex: "#d64171", combinations: [14, 45, 134, 255] },
+      { name: "Carmine", swatch: 0, cmyk: [12, 98, 72, 2], rgb: [204, 34, 59], hex: "#cc223b", combinations: [19, 63, 148, 267] },
+      { name: "Vistoris Lake", swatch: 0, cmyk: [45, 92, 46, 28], rgb: [115, 36, 73], hex: "#732449", combinations: [31, 159, 272] },
+      { name: "Sulpher Yellow", swatch: 1, cmyk: [4, 2, 48, 0], rgb: [247, 239, 150], hex: "#f7ef96", combinations: [1, 38, 121, 248] },
+      { name: "Naples Yellow", swatch: 1, cmyk: [3, 14, 55, 0], rgb: [247, 214, 131], hex: "#f7d683", combinations: [12, 72, 165, 286] },
+      { name: "Yellow Orange", swatch: 1, cmyk: [0, 46, 94, 0], rgb: [245, 152, 34], hex: "#f59822", combinations: [19, 88, 174, 267] },
+      { name: "Raw Sienna", swatch: 1, cmyk: [22, 54, 88, 6], rgb: [189, 120, 48], hex: "#bd7830", combinations: [45, 96, 182, 286] },
+      { name: "Vandyke Brown", swatch: 1, cmyk: [54, 72, 82, 58], rgb: [74, 48, 34], hex: "#4a3022", combinations: [63, 112, 195, 299] },
+      { name: "Turquoise Green", swatch: 2, cmyk: [52, 0, 34, 0], rgb: [125, 209, 183], hex: "#7dd1b7", combinations: [2, 38, 122, 241] },
+      { name: "Sea Green", swatch: 2, cmyk: [66, 12, 56, 0], rgb: [92, 179, 134], hex: "#5cb386", combinations: [72, 148, 255] },
+      { name: "Cossack Green", swatch: 2, cmyk: [82, 34, 92, 22], rgb: [48, 115, 58], hex: "#30733a", combinations: [88, 165, 272] },
+      { name: "Dusky Green", swatch: 2, cmyk: [78, 44, 68, 36], rgb: [48, 87, 68], hex: "#305744", combinations: [96, 195, 299] },
+      { name: "Nile Blue", swatch: 3, cmyk: [46, 4, 22, 0], rgb: [143, 207, 204], hex: "#8fcfcc", combinations: [12, 121, 248] },
+      { name: "Cerulean Blue", swatch: 3, cmyk: [86, 28, 6, 0], rgb: [33, 143, 204], hex: "#218fcc", combinations: [104, 174, 267] },
+      { name: "Salvia Blue", swatch: 3, cmyk: [68, 48, 0, 0], rgb: [99, 124, 196], hex: "#637cc4", combinations: [110, 182, 286] },
+      { name: "Deep Indigo", swatch: 3, cmyk: [96, 84, 34, 28], rgb: [28, 41, 87], hex: "#1c2957", combinations: [112, 159, 255, 299] },
+      { name: "Grayish Lavender", swatch: 4, cmyk: [26, 28, 6, 0], rgb: [191, 181, 209], hex: "#bfb5d1", combinations: [104, 122, 241] },
+      { name: "Aconite Violet", swatch: 4, cmyk: [64, 78, 12, 2], rgb: [107, 74, 148], hex: "#6b4a94", combinations: [31, 134, 248] },
+      { name: "Dusky Madder Violet", swatch: 4, cmyk: [62, 84, 42, 34], rgb: [82, 43, 77], hex: "#522b4d", combinations: [110, 159, 272] },
+      { name: "White", swatch: 5, cmyk: [0, 0, 0, 0], rgb: [250, 249, 246], hex: "#faf9f6", combinations: [14, 148, 267] },
+      { name: "Warm Gray", swatch: 5, cmyk: [14, 16, 20, 0], rgb: [219, 212, 203], hex: "#dbd4cb", combinations: [165, 182, 286] },
+      { name: "Slate Color", swatch: 5, cmyk: [66, 56, 52, 32], rgb: [75, 79, 84], hex: "#4b4f54", combinations: [27, 174, 195, 299] },
+      { name: "Black", swatch: 5, cmyk: [72, 66, 65, 78], rgb: [29, 29, 31], hex: "#1d1d1f", combinations: [19, 63, 255, 272] }
+    ];
+
+    const SWATCH_BOOK_LABELS = {
+      0: 'Book 1: Pinks, Reds & Red-Purples',
+      1: 'Book 2: Yellows, Oranges, Ochres & Browns',
+      2: 'Book 3: Yellow-Greens & Greens',
+      3: 'Book 4: Blue-Greens, Cyans & Blues',
+      4: 'Book 5: Lavenders, Violets & Purples',
+      5: 'Book 6: Neutrals & Achromatics',
+    };
+
+    function slugify(name) {
+      return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    function relativeLuminance([r, g, b]) {
+      const [rs, gs, bs] = [r, g, b].map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    }
+
+    function contrastRatio(rgbA, rgbB) {
+      const lumA = relativeLuminance(rgbA);
+      const lumB = relativeLuminance(rgbB);
+      const lighter = Math.max(lumA, lumB);
+      const darker = Math.min(lumA, lumB);
+      return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+    }
+
+    function isLightColor(rgb) {
+      return relativeLuminance(rgb) > 0.45;
+    }
+
+    // Core Sanzo Wada Library Engine
+    class SanzoWadaLibrary {
+      constructor(rawColorsJson) {
+        this.colorBySlug = new Map();
+        this.comboById = new Map();
+
+        this.colors = rawColorsJson.map((raw, index) => {
+          const slug = slugify(raw.name);
+          const color = {
+            id: index + 1,
+            slug,
+            name: raw.name,
+            swatchBook: raw.swatch + 1,
+            swatchBookLabel: SWATCH_BOOK_LABELS[raw.swatch] || `Book ${raw.swatch + 1}`,
+            cmyk: raw.cmyk,
+            rgb: raw.rgb,
+            hex: raw.hex.toLowerCase(),
+            combinations: [...raw.combinations].sort((a, b) => a - b),
+          };
+          this.colorBySlug.set(slug, color);
+          return color;
+        });
+
+        const grouped = new Map();
+        for (const color of this.colors) {
+          for (const comboId of color.combinations) {
+            if (!grouped.has(comboId)) grouped.set(comboId, []);
+            grouped.get(comboId).push(color);
+          }
+        }
+
+        this.combinations = Array.from(grouped.entries())
+          .sort(([idA], [idB]) => idA - idB)
+          .map(([id, paletteColors]) => {
+            const size = paletteColors.length;
+            const type = size === 2 ? 'duo' : size === 3 ? 'trio' : size === 4 ? 'quartet' : `${size}-color`;
+            let maxContrastRatio = 1;
+            for (let i = 0; i < paletteColors.length; i++) {
+              for (let j = i + 1; j < paletteColors.length; j++) {
+                const ratio = contrastRatio(paletteColors[i].rgb, paletteColors[j].rgb);
+                if (ratio > maxContrastRatio) maxContrastRatio = ratio;
+              }
+            }
+            const combo = {
+              id,
+              type,
+              size,
+              colors: paletteColors,
+              maxContrastRatio,
+              wcagAAReady: maxContrastRatio >= 4.5,
+            };
+            this.comboById.set(id, combo);
+            return combo;
+          });
+      }
+
+      getColor(slug) {
+        return this.colorBySlug.get(slug);
+      }
+
+      getCompatibleSlugs(selectedSlug) {
+        const baseColor = this.getColor(selectedSlug);
+        if (!baseColor) return new Set();
+        const compatible = new Set();
+        for (const comboId of baseColor.combinations) {
+          const combo = this.comboById.get(comboId);
+          if (combo) {
+            for (const c of combo.colors) {
+              compatible.add(c.slug);
+            }
+          }
+        }
+        return compatible;
+      }
+
+      filterCombinations({ selectedSlugs, sizeFilter, wcagOnly }) {
+        return this.combinations.filter((combo) => {
+          if (sizeFilter !== 'all' && combo.size !== Number(sizeFilter)) return false;
+          if (wcagOnly && !combo.wcagAAReady) return false;
+          if (selectedSlugs.length > 0) {
+            const comboSlugs = new Set(combo.colors.map((c) => c.slug));
+            for (const slug of selectedSlugs) {
+              if (!comboSlugs.has(slug)) return false;
+            }
+          }
+          return true;
+        });
+      }
+    }
+
+    // Application State
+    const state = {
+      library: null,
+      selectedSlugs: [], // Max 2 color slugs
+      sizeFilter: 'all', // 'all' | '2' | '3' | '4'
+      wcagOnly: false,
+      searchQuery: '',
+      bookFilter: 'all',
+      compatibleOnly: true,
+      activeModalCombo: null,
+      vizComboId: null,
+      vizMode: 'bands', // 'bands' | 'editorial' | 'bento'
+      vizShift: 0,
+    };
+
+    // DOM Elements
+    const els = {
+      statusDot: document.getElementById('status-dot'),
+      statusText: document.getElementById('status-text'),
+      randomBtn: document.getElementById('random-combo-btn'),
+      clearBtn: document.getElementById('clear-selection-btn'),
+      slot0: document.getElementById('slot-0'),
+      slot1: document.getElementById('slot-1'),
+      sizeBtns: document.querySelectorAll('.size-filter-btn'),
+      wcagToggle: document.getElementById('wcag-toggle'),
+      swatchSearch: document.getElementById('swatch-search'),
+      bookFilter: document.getElementById('book-filter'),
+      swatchCount: document.getElementById('swatch-count'),
+      swatchGrid: document.getElementById('swatch-grid'),
+      cooccurrenceHint: document.getElementById('cooccurrence-hint'),
+      hintColorName: document.getElementById('hint-color-name'),
+      compatibleOnlyToggle: document.getElementById('compatible-only-toggle'),
+      resultsHeading: document.getElementById('results-heading'),
+      resultsSubheading: document.getElementById('results-subheading'),
+      comboCount: document.getElementById('combo-count'),
+      combinationsGrid: document.getElementById('combinations-grid'),
+      emptyState: document.getElementById('empty-state'),
+      emptyResetBtn: document.getElementById('empty-reset-btn'),
+      toast: document.getElementById('toast'),
+      toastSwatch: document.getElementById('toast-swatch'),
+      toastMessage: document.getElementById('toast-message'),
+      modal: document.getElementById('detail-modal'),
+      closeModalBtn: document.getElementById('close-modal-btn'),
+      modalBadge: document.getElementById('modal-badge'),
+      modalTitle: document.getElementById('modal-title'),
+      modalSwatches: document.getElementById('modal-swatches'),
+      modalColorList: document.getElementById('modal-color-list'),
+      modalCssCode: document.getElementById('modal-css-code'),
+      copyCssBtn: document.getElementById('copy-css-btn'),
+      vizComboLabel: document.getElementById('viz-combo-label'),
+      vizModeBtns: document.querySelectorAll('.viz-mode-btn'),
+      vizRotateBtn: document.getElementById('viz-rotate-btn'),
+      vizStage: document.getElementById('viz-stage'),
+      vizLegend: document.getElementById('viz-legend'),
+    };
+
+    let toastTimeout = null;
+    function showToast(message, hexColor = '#1C1A18') {
+      els.toastMessage.textContent = message;
+      els.toastSwatch.style.backgroundColor = hexColor;
+      els.toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        els.toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function copyToClipboard(text, label, hexColor) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${label || text}`, hexColor || text);
+      } catch (err) {
+        showToast('Unable to copy text');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleColorSelection(slug) {
+      const idx = state.selectedSlugs.indexOf(slug);
+      if (idx !== -1) {
+        state.selectedSlugs.splice(idx, 1);
+      } else if (state.selectedSlugs.length < 2) {
+        state.selectedSlugs.push(slug);
+      } else {
+        // Replace the second slot when 2 are already active
+        state.selectedSlugs[1] = slug;
+      }
+      renderAll();
+    }
+
+    function renderSlots() {
+      els.clearBtn.classList.toggle('hidden', state.selectedSlugs.length === 0);
+
+      [0, 1].forEach((slotIndex) => {
+        const container = slotIndex === 0 ? els.slot0 : els.slot1;
+        const slug = state.selectedSlugs[slotIndex];
+        const color = slug ? state.library.getColor(slug) : null;
+
+        if (!color) {
+          container.className = 'flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-washi-300 bg-washi-50/60 min-h-[58px] transition-all';
+          container.innerHTML = `
+            <div class="w-9 h-9 rounded-lg bg-washi-200/60 flex items-center justify-center text-washi-800/50 text-xs font-mono shrink-0">
+              ${slotIndex + 1}
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-washi-800/70">${slotIndex === 0 ? 'Primary Color' : 'Secondary Color (Optional)'}</p>
+              <p class="text-[11px] text-washi-800/50 truncate">${slotIndex === 0 ? 'Choose any swatch below' : 'Pick a 2nd color to intersect'}</p>
+            </div>
+          `;
+        } else {
+          container.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-washi-300 bg-washi-50 min-h-[58px] shadow-xs transition-all';
+          container.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg swatch-shadow shrink-0" style="background-color: ${color.hex}"></div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-washi-900 truncate">${color.name}</p>
+                <p class="text-[11px] font-mono text-washi-800/70 uppercase">${color.hex} • ${color.combinations.length} plates</p>
+              </div>
+            </div>
+            <button
+              onclick="toggleColorSelection('${color.slug}')"
+              class="p-1.5 rounded-lg text-washi-800/60 hover:text-washi-900 hover:bg-washi-200/70 transition-colors cursor-pointer shrink-0"
+              title="Remove ${color.name}"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          `;
+        }
+      });
+    }
+
+    function renderSwatches() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const book = state.bookFilter;
+      const singleSelectedSlug = state.selectedSlugs.length === 1 ? state.selectedSlugs[0] : null;
+      const compatibleSet = singleSelectedSlug ? state.library.getCompatibleSlugs(singleSelectedSlug) : null;
+
+      if (singleSelectedSlug) {
+        const primaryColor = state.library.getColor(singleSelectedSlug);
+        els.cooccurrenceHint.classList.remove('hidden');
+        els.hintColorName.textContent = primaryColor.name;
+      } else {
+        els.cooccurrenceHint.classList.add('hidden');
+      }
+
+      const filtered = state.library.colors.filter((c) => {
+        if (book !== 'all' && c.swatchBook !== Number(book)) return false;
+        if (q && !c.name.toLowerCase().includes(q) && !c.hex.includes(q)) return false;
+        if (compatibleSet && state.compatibleOnly && !compatibleSet.has(c.slug)) return false;
+        return true;
+      });
+
+      els.swatchCount.textContent = `${filtered.length} colors`;
+
+      els.swatchGrid.innerHTML = filtered.map((color) => {
+        const isSelected = state.selectedSlugs.includes(color.slug);
+        const isCompatible = !compatibleSet || compatibleSet.has(color.slug);
+        const light = isLightColor(color.rgb);
+
+        return `
+          <button
+            onclick="toggleColorSelection('${color.slug}')"
+            class="group text-left rounded-xl p-1.5 border transition-all cursor-pointer flex flex-col ${
+              isSelected
+                ? 'border-washi-900 bg-washi-100 ring-2 ring-washi-900/20'
+                : isCompatible
+                  ? 'border-washi-200/80 hover:border-washi-300 bg-white'
+                  : 'border-washi-200/40 bg-washi-50/40 opacity-45 hover:opacity-80'
+            }"
+            title="${color.name} (${color.hex})"
+          >
+            <div
+              class="w-full h-11 rounded-lg swatch-shadow mb-1.5 flex items-end justify-between p-1.5 transition-transform group-hover:scale-[1.02]"
+              style="background-color: ${color.hex}"
+            >
+              ${isSelected ? `
+                <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                  light ? 'bg-washi-900 text-white' : 'bg-white text-washi-900'
+                }">
+                  ✓
+                </span>
+              ` : '<span></span>'}
+              <span class="text-[9px] font-mono opacity-0 group-hover:opacity-100 transition-opacity ${
+                light ? 'text-washi-900' : 'text-white'
+              }">
+                ${color.combinations.length}
+              </span>
+            </div>
+            <span class="text-[11px] font-medium text-washi-900 leading-tight line-clamp-1">
+              ${color.name}
+            </span>
+            <span class="text-[10px] font-mono text-washi-800/60 uppercase">
+              ${color.hex}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCombinations() {
+      const matching = state.library.filterCombinations({
+        selectedSlugs: state.selectedSlugs,
+        sizeFilter: state.sizeFilter,
+        wcagOnly: state.wcagOnly,
+      });
+
+      // Update Heading Context
+      if (state.selectedSlugs.length === 0) {
+        els.resultsHeading.textContent = 'All Combinations';
+        els.resultsSubheading.textContent = 'Pick 1 or 2 swatches from the index to filter historical harmonies';
+      } else if (state.selectedSlugs.length === 1) {
+        const c1 = state.library.getColor(state.selectedSlugs[0]);
+        els.resultsHeading.textContent = `Pairings with ${c1.name}`;
+        els.resultsSubheading.textContent = 'Select a second swatch to find shared plates';
+      } else {
+        const c1 = state.library.getColor(state.selectedSlugs[0]);
+        const c2 = state.library.getColor(state.selectedSlugs[1]);
+        els.resultsHeading.textContent = `${c1.name} + ${c2.name}`;
+        els.resultsSubheading.textContent = 'Combinations featuring both selected pigments';
+      }
+
+      els.comboCount.textContent = `${matching.length} ${matching.length === 1 ? 'plate' : 'plates'}`;
+
+      if (matching.length === 0) {
+        els.combinationsGrid.classList.add('hidden');
+        els.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+      els.combinationsGrid.classList.remove('hidden');
+
+      // Keep visualizer synced with a valid matching combination if current one isn't in view
+      if (!matching.some(c => c.id === state.vizComboId)) {
+        state.vizComboId = matching[0].id;
+        state.vizShift = 0;
+      }
+
+      els.combinationsGrid.innerHTML = matching.map((combo) => {
+        return `
+          <article class="bg-white rounded-2xl border border-washi-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+            <!-- Color Bands -->
+            <div class="h-28 flex w-full swatch-shadow">
+              ${combo.colors.map((c) => {
+                const light = isLightColor(c.rgb);
+                return `
+                  <button
+                    onclick="copyToClipboard('${c.hex}', '${c.name} (${c.hex})', '${c.hex}')"
+                    class="flex-1 h-full relative group/band cursor-pointer focus:outline-none transition-all hover:flex-[1.25]"
+                    style="background-color: ${c.hex}"
+                    title="Click to copy ${c.name} (${c.hex})"
+                  >
+                    <span class="opacity-0 group-hover/band:opacity-100 transition-opacity absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-mono px-1.5 py-0.5 rounded backdrop-blur-xs whitespace-nowrap ${
+                      light ? 'bg-washi-900/85 text-white' : 'bg-white/90 text-washi-900'
+                    }">
+                      ${c.hex}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Card Metadata -->
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-mono font-semibold text-washi-900">
+                    No. ${combo.id}
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    ${combo.wcagAAReady ? `
+                      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200" title="Max contrast ratio ${combo.maxContrastRatio}:1">
+                        AA ${combo.maxContrastRatio}:1
+                      </span>
+                    ` : ''}
+                    <button
+                      onclick="previewComboInVisualizer(${combo.id})"
+                      class="text-xs font-medium px-2 py-0.5 rounded-md bg-washi-100 hover:bg-washi-200 text-washi-900 transition-colors cursor-pointer"
+                      title="Load into 80/10/5/2.5/2.5% visualizer"
+                    >
+                      80/10 Split
+                    </button>
+                    <button
+                      onclick="openComboModal(${combo.id})"
+                      class="text-xs font-medium text-washi-800 hover:text-washi-900 underline underline-offset-2 cursor-pointer"
+                    >
+                      Inspect
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Color Pills -->
+                <div class="flex flex-wrap gap-1.5">
+                  ${combo.colors.map((c) => {
+                    const isPicked = state.selectedSlugs.includes(c.slug);
+                    return `
+                      <button
+                        onclick="toggleColorSelection('${c.slug}')"
+                        class="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                          isPicked
+                            ? 'bg-washi-900 text-washi-50 border-washi-900 font-medium'
+                            : 'bg-washi-50 text-washi-800 border-washi-200/80 hover:border-washi-300'
+                        }"
+                        title="Filter by ${c.name}"
+                      >
+                        <span class="w-2 h-2 rounded-full shrink-0 border border-black/15" style="background-color: ${c.hex}"></span>
+                        <span class="truncate max-w-[115px]">${c.name}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openComboModal(comboId) {
+      const combo = state.library.comboById.get(comboId);
+      if (!combo) return;
+      state.activeModalCombo = combo;
+
+      els.modalBadge.textContent = `Combination No. ${combo.id} • ${combo.type} (${combo.size} colors)`;
+      els.modalTitle.textContent = combo.colors.map(c => c.name).join(' · ');
+
+      els.modalSwatches.innerHTML = combo.colors.map(c => `
+        <div class="flex-1 h-full" style="background-color: ${c.hex}"></div>
+      `).join('');
+
+      els.modalColorList.innerHTML = combo.colors.map(c => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-washi-50 border border-washi-200/70">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg swatch-shadow shrink-0" style="background-color: ${c.hex}"></span>
+            <div>
+              <p class="text-xs font-semibold text-washi-900">${c.name}</p>
+              <p class="text-[11px] text-washi-800/60">CMYK ${c.cmyk.join(', ')}</p>
+            </div>
+          </div>
+          <button
+            onclick="copyToClipboard('${c.hex}', '${c.name}', '${c.hex}')"
+            class="text-xs font-mono px-2.5 py-1 rounded-lg bg-white border border-washi-200 hover:border-washi-900 text-washi-900 transition-colors cursor-pointer uppercase"
+          >
+            ${c.hex}
+          </button>
+        </div>
+      `).join('');
+
+      const cssVars = [
+        `:root {`,
+        ...combo.colors.map((c, i) => `  --wada-${combo.id}-${i + 1}-${c.slug}: ${c.hex}; /* ${c.name} */`),
+        `}`
+      ].join('\n');
+
+      els.modalCssCode.textContent = cssVars;
+      els.modal.classList.remove('hidden');
+      els.modal.classList.add('flex');
+    }
+
+    function closeComboModal() {
+      els.modal.classList.add('hidden');
+      els.modal.classList.remove('flex');
+      state.activeModalCombo = null;
+    }
+
+    // Helper: Blend two RGB colors to synthesize harmonious intermediate tones when a combo has < 5 colors
+    function blendRgb([r1, g1, b1], [r2, g2, b2], weight = 0.5) {
+      const r = Math.round(r1 * (1 - weight) + r2 * weight);
+      const g = Math.round(g1 * (1 - weight) + g2 * weight);
+      const b = Math.round(b1 * (1 - weight) + b2 * weight);
+      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      return { rgb: [r, g, b], hex };
+    }
+
+    // Build a 5-color hierarchy [80%, 10%, 5%, 2.5%, 2.5%] from any 2-, 3-, or 4-color Wada plate
+    function getFiveSplitSwatches(combo) {
+      const base = combo.colors.map(c => ({
+        name: c.name,
+        hex: c.hex,
+        rgb: c.rgb,
+        origin: 'Original Plate'
+      }));
+
+      const five = [...base];
+      const paperTone = { name: 'Washi Tint', hex: '#FAF8F5', rgb: [250, 248, 245], origin: 'Derived Neutral' };
+      const inkTone = { name: 'Sumi Ink', hex: '#1C1A18', rgb: [28, 26, 24], origin: 'Derived Neutral' };
+
+      if (five.length === 2) {
+        const mid = blendRgb(five[0].rgb, five[1].rgb, 0.5);
+        const wash = blendRgb(five[0].rgb, [250, 248, 245], 0.65);
+        five.push({ name: `${five[0].name} Tint`, hex: wash.hex, rgb: wash.rgb, origin: 'Derived Tint' });
+        five.push({ name: 'Harmonic Midtone', hex: mid.hex, rgb: mid.rgb, origin: 'Derived Blend' });
+        five.push(inkTone);
+      } else if (five.length === 3) {
+        const lightAccent = blendRgb(five[0].rgb, [250, 248, 245], 0.72);
+        five.push({ name: `${five[0].name} Wash`, hex: lightAccent.hex, rgb: lightAccent.rgb, origin: 'Derived Wash' });
+        five.push(inkTone);
+      } else if (five.length === 4) {
+        const hasVeryLight = five.some(c => relativeLuminance(c.rgb) > 0.75);
+        five.push(hasVeryLight ? inkTone : paperTone);
+      }
+
+      // Apply user rotation shift so any swatch can occupy the 80% dominant slot
+      const shifted = five.slice(0, 5).map((_, idx) => five[(idx + state.vizShift) % 5]);
+      const ratios = [80, 10, 5, 2.5, 2.5];
+      const roles = [
+        '80% Dominant Field',
+        '10% Secondary Surface',
+        '5% Structural Frame',
+        '2.5% Primary Accent',
+        '2.5% Micro Highlight'
+      ];
+
+      return shifted.map((swatch, i) => ({
+        ...swatch,
+        ratio: ratios[i],
+        role: roles[i]
+      }));
+    }
+
+    function previewComboInVisualizer(comboId) {
+      state.vizComboId = comboId;
+      state.vizShift = 0;
+      renderSplitVisualizer();
+      document.getElementById('split-visualizer-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderSplitVisualizer() {
+      if (!state.library || state.library.combinations.length === 0) return;
+      const combo = state.library.combinations.find(c => c.id === state.vizComboId) || state.library.combinations[0];
+      state.vizComboId = combo.id;
+
+      const slots = getFiveSplitSwatches(combo);
+      const [c80, c10, c5, c25a, c25b] = slots;
+
+      els.vizComboLabel.textContent = `Combination No. ${combo.id} (${combo.type})`;
+
+      // Update active mode button styles
+      els.vizModeBtns.forEach((btn) => {
+        const isActive = btn.dataset.vizMode === state.vizMode;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-washi-900', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-washi-800/70', !isActive);
+      });
+
+      // Render Selected Display Mode
+      if (state.vizMode === 'bands') {
+        els.vizStage.innerHTML = `
+          <div class="h-44 sm:h-52 w-full rounded-xl overflow-hidden flex swatch-shadow">
+            ${slots.map(s => {
+              const light = isLightColor(s.rgb);
+              return `
+                <div
+                  onclick="copyToClipboard('${s.hex}', '${s.name}', '${s.hex}')"
+                  style="width: ${s.ratio}%; background-color: ${s.hex};"
+                  class="h-full relative group cursor-pointer transition-all duration-300 flex flex-col justify-between p-2.5 overflow-hidden"
+                  title="${s.ratio}% — ${s.name} (${s.hex})"
+                >
+                  <span class="text-[11px] font-mono font-semibold ${light ? 'text-washi-900/80' : 'text-white/90'}">
+                    ${s.ratio >= 5 ? s.ratio + '%' : ''}
+                  </span>
+                  ${s.ratio >= 10 ? `
+                    <div class="${light ? 'text-washi-900' : 'text-white'}">
+                      <p class="text-xs font-semibold truncate">${s.name}</p>
+                      <p class="text-[11px] font-mono opacity-80 uppercase">${s.hex}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.vizMode === 'editorial') {
+        const textOn80 = isLightColor(c80.rgb) ? '#1C1A18' : '#FAF8F5';
+        const textOn10 = isLightColor(c10.rgb) ? '#1C1A18' : '#FAF8F5';
+        const textOn25a = isLightColor(c25a.rgb) ? '#1C1A18' : '#FAF8F5';
+
+        els.vizStage.innerHTML = `
+          <div style="background-color: ${c80.hex}; color: ${textOn80};" class="rounded-xl p-5 sm:p-7 swatch-shadow transition-colors duration-300">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <!-- Dominant 80% Canvas Content -->
+              <div class="md:col-span-8 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span style="background-color: ${c25b.hex};" class="w-3 h-3 rounded-full inline-block swatch-shadow" title="2.5% Micro Highlight"></span>
+                  <span class="text-[11px] font-mono uppercase tracking-widest opacity-80">
+                    Haishoku Sōkan • Plate ${combo.id}
+                  </span>
+                </div>
+                <h3 class="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
+                  Asymmetric Balance in Japanese Color Theory
+                </h3>
+                <p class="text-xs sm:text-sm opacity-85 max-w-xl leading-relaxed">
+                  80% dominant ground (${c80.name}) establishes atmospheric calm, anchored by a 5% structural rule and dual 2.5% focal accents.
+                </p>
+                <!-- 5% Structural Divider Bar -->
+                <div style="background-color: ${c5.hex};" class="h-2.5 w-36 rounded-full swatch-shadow" title="5% Structural Frame (${c5.name})"></div>
+                <div class="pt-1 flex flex-wrap items-center gap-3">
+                  <button
+                    onclick="copyToClipboard('${c25a.hex}', '${c25a.name}', '${c25a.hex}')"
+                    style="background-color: ${c25a.hex}; color: ${textOn25a};"
+                    class="px-4 py-2 rounded-lg text-xs font-semibold swatch-shadow cursor-pointer transition-transform hover:scale-105"
+                  >
+                    2.5% Primary Action (${c25a.name})
+                  </button>
+                  <span style="border-color: ${c25b.hex};" class="px-3 py-1.5 rounded-lg border-2 text-xs font-mono">
+                    2.5% Accent Border
+                  </span>
+                </div>
+              </div>
+
+              <!-- 10% Secondary Surface Card -->
+              <div style="background-color: ${c10.hex}; color: ${textOn10}; border-left: 4px solid ${c5.hex};" class="md:col-span-4 rounded-xl p-4 swatch-shadow space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono uppercase tracking-wider opacity-75">10% Secondary Card</span>
+                  <span style="background-color: ${c25b.hex};" class="w-2.5 h-2.5 rounded-full"></span>
+                </div>
+                <p class="font-serif text-lg font-semibold">${c10.name}</p>
+                <p class="text-xs opacity-80 leading-relaxed">
+                  Provides layered depth and containment without competing with the 80% primary field.
+                </p>
+                <div class="pt-1 text-[11px] font-mono opacity-75 uppercase">${c10.hex}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Modular Geometric Grid (exact 80 / 10 / 5 / 2.5 / 2.5% area proportions via CSS Grid)
+        const light80 = isLightColor(c80.rgb);
+        const light10 = isLightColor(c10.rgb);
+        const light5 = isLightColor(c5.rgb);
+
+        els.vizStage.innerHTML = `
+          <div class="h-52 w-full rounded-xl overflow-hidden grid grid-cols-10 grid-rows-2 swatch-shadow">
+            <!-- 80% Area: 8 of 10 columns across both rows -->
+            <div
+              onclick="copyToClipboard('${c80.hex}', '${c80.name}', '${c80.hex}')"
+              style="background-color: ${c80.hex};"
+              class="col-span-8 row-span-2 p-4 flex flex-col justify-between cursor-pointer"
+            >
+              <span class="text-xs font-mono font-semibold ${light80 ? 'text-washi-900/80' : 'text-white/90'}">80% DOMINANT</span>
+              <div class="${light80 ? 'text-washi-900' : 'text-white'}">
+                <p class="font-serif text-xl font-semibold">${c80.name}</p>
+                <p class="text-xs font-mono opacity-80 uppercase">${c80.hex}</p>
+              </div>
+            </div>
+
+            <!-- 10% Area: 2 of 10 columns in top row -->
+            <div
+              onclick="copyToClipboard('${c10.hex}', '${c10.name}', '${c10.hex}')"
+              style="background-color: ${c10.hex};"
+              class="col-span-2 row-span-1 p-2.5 flex flex-col justify-between cursor-pointer"
+            >
+              <span class="text-[11px] font-mono font-semibold ${light10 ? 'text-washi-900/80' : 'text-white/90'}">10%</span>
+              <span class="text-[11px] font-medium truncate ${light10 ? 'text-washi-900' : 'text-white'}">${c10.name}</span>
+            </div>
+
+            <!-- 5% Area: 1 of 10 columns in bottom row -->
+            <div
+              onclick="copyToClipboard('${c5.hex}', '${c5.name}', '${c5.hex}')"
+              style="background-color: ${c5.hex};"
+              class="col-span-1 row-span-1 p-2 flex flex-col justify-between cursor-pointer"
+              title="5% — ${c5.name} (${c5.hex})"
+            >
+              <span class="text-[10px] font-mono font-semibold ${light5 ? 'text-washi-900/80' : 'text-white/90'}">5%</span>
+            </div>
+
+            <!-- Dual 2.5% Areas: 1 column split vertically into two halves -->
+            <div class="col-span-1 row-span-1 flex flex-col">
+              <div
+                onclick="copyToClipboard('${c25a.hex}', '${c25a.name}', '${c25a.hex}')"
+                style="background-color: ${c25a.hex};"
+                class="flex-1 p-1.5 flex items-center justify-center cursor-pointer"
+                title="2.5% — ${c25a.name} (${c25a.hex})"
+              >
+                <span class="text-[9px] font-mono font-bold ${isLightColor(c25a.rgb) ? 'text-washi-900' : 'text-white'}">2.5%</span>
+              </div>
+              <div
+                onclick="copyToClipboard('${c25b.hex}', '${c25b.name}', '${c25b.hex}')"
+                style="background-color: ${c25b.hex};"
+                class="flex-1 p-1.5 flex items-center justify-center cursor-pointer"
+                title="2.5% — ${c25b.name} (${c25b.hex})"
+              >
+                <span class="text-[9px] font-mono font-bold ${isLightColor(c25b.rgb) ? 'text-washi-900' : 'text-white'}">2.5%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render 5-Slot Legend Pills
+      els.vizLegend.innerHTML = slots.map((s) => `
+        <button
+          onclick="copyToClipboard('${s.hex}', '${s.name}', '${s.hex}')"
+          class="flex items-center gap-2.5 p-2 rounded-xl border border-washi-200/80 bg-washi-50/60 hover:bg-washi-100 text-left transition-colors cursor-pointer"
+          title="Click to copy ${s.hex}"
+        >
+          <span class="w-7 h-7 rounded-lg swatch-shadow shrink-0" style="background-color: ${s.hex}"></span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-mono font-bold text-washi-900">${s.ratio}%</span>
+              <span class="text-[10px] text-washi-800/60 truncate">${s.origin}</span>
+            </div>
+            <p class="text-xs font-medium text-washi-900 truncate">${s.name}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderSlots();
+      renderSwatches();
+      renderCombinations();
+      renderSplitVisualizer();
+    }
+
+    // Event Listeners
+    els.swatchSearch.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderSwatches();
+    });
+
+    els.bookFilter.addEventListener('change', (e) => {
+      state.bookFilter = e.target.value;
+      renderSwatches();
+    });
+
+    els.compatibleOnlyToggle.addEventListener('change', (e) => {
+      state.compatibleOnly = e.target.checked;
+      renderSwatches();
+    });
+
+    els.sizeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.sizeBtns.forEach(b => {
+          b.classList.remove('bg-white', 'text-washi-900', 'shadow-sm');
+          b.classList.add('text-washi-800/70');
+        });
+        btn.classList.add('bg-white', 'text-washi-900', 'shadow-sm');
+        btn.classList.remove('text-washi-800/70');
+        state.sizeFilter = btn.dataset.size;
+        renderCombinations();
+        renderSplitVisualizer();
+      });
+    });
+
+    els.wcagToggle.addEventListener('change', (e) => {
+      state.wcagOnly = e.target.checked;
+      renderCombinations();
+      renderSplitVisualizer();
+    });
+
+    els.clearBtn.addEventListener('click', () => {
+      state.selectedSlugs = [];
+      renderAll();
+    });
+
+    els.emptyResetBtn.addEventListener('click', () => {
+      state.selectedSlugs = [];
+      state.sizeFilter = 'all';
+      state.wcagOnly = false;
+      state.searchQuery = '';
+      state.bookFilter = 'all';
+      els.swatchSearch.value = '';
+      els.bookFilter.value = 'all';
+      els.wcagToggle.checked = false;
+      els.sizeBtns.forEach(b => {
+        const isAll = b.dataset.size === 'all';
+        b.classList.toggle('bg-white', isAll);
+        b.classList.toggle('text-washi-900', isAll);
+        b.classList.toggle('shadow-sm', isAll);
+        b.classList.toggle('text-washi-800/70', !isAll);
+      });
+      renderAll();
+    });
+
+    els.randomBtn.addEventListener('click', () => {
+      if (!state.library || state.library.combinations.length === 0) return;
+      const randomCombo = state.library.combinations[Math.floor(Math.random() * state.library.combinations.length)];
+      state.selectedSlugs = randomCombo.colors.slice(0, 2).map(c => c.slug);
+      state.vizComboId = randomCombo.id;
+      state.vizShift = 0;
+      renderAll();
+      showToast(`Exploring Combination #${randomCombo.id}`);
+    });
+
+    els.vizModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.vizMode = btn.dataset.vizMode;
+        renderSplitVisualizer();
+      });
+    });
+
+    els.vizRotateBtn.addEventListener('click', () => {
+      state.vizShift = (state.vizShift + 1) % 5;
+      renderSplitVisualizer();
+    });
+
+    els.closeModalBtn.addEventListener('click', closeComboModal);
+    els.modal.addEventListener('click', (e) => {
+      if (e.target === els.modal) closeComboModal();
+    });
+
+    els.copyCssBtn.addEventListener('click', () => {
+      copyToClipboard(els.modalCssCode.textContent, 'CSS Custom Properties');
+    });
+
+    // Bootstrap Application (Live fetch with graceful offline fallback)
+    async function initApp() {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch('https://sanzo-wada.dmbk.io/assets/colors.json', {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.library = new SanzoWadaLibrary(data);
+        els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        els.statusText.textContent = `${state.library.colors.length} colors • ${state.library.combinations.length} plates`;
+      } catch (err) {
+        state.library = new SanzoWadaLibrary(FALLBACK_COLORS_JSON);
+        els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        els.statusText.textContent = `Offline Archive (${state.library.colors.length} colors)`;
+      }
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
