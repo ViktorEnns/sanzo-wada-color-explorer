@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanzo Wada — Dictionary of Color Combinations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            washi: {
+              50: '#FAF8F5',
+              100: '#F3EFEA',
+              200: '#E6DFD5',
+              300: '#D3C8B8',
+              800: '#3B3630',
+              900: '#1C1A18',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1A18;
+    }
+    .swatch-shadow {
+      box-shadow: inset 0 0 0 1px rgba(28, 26, 24, 0.08);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3EFEA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D3C8B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5A692;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-washi-900 selection:text-washi-50">
+
+  <!-- Top Header -->
+  <header class="border-b border-washi-200 bg-washi-50/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-washi-900"></span>
+          <h1 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-washi-900">
+            Sanzo Wada
+          </h1>
+          <span class="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-washi-200/70 text-washi-800">
+            配色総鑑 • 1933
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-washi-800/80 mt-0.5">
+          Select one or two pigments to discover historical color combinations
+        </p>
+      </div>
+
+      <!-- Dataset Status & Quick Actions -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="dataset-badge" class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-lg bg-washi-100 text-washi-800 border border-washi-200">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="status-text">Loading archive…</span>
+        </span>
+        <button id="random-combo-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-washi-900 text-washi-50 hover:bg-washi-800 transition-colors cursor-pointer">
+          Surprise Me
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Active Selection Bar (1 or 2 Colors + Filters) -->
+    <section class="bg-white rounded-2xl border border-washi-200 p-4 sm:p-5 shadow-sm mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+        <!-- Selected Color Slots -->
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-washi-800/70">
+              Active Pigment Filter (Pick 1 or 2)
+            </span>
+            <button id="clear-selection-btn" class="hidden text-xs font-medium text-rose-700 hover:text-rose-900 underline underline-offset-2 cursor-pointer">
+              Clear all
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Slot 1 -->
+            <div id="slot-0" class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-washi-300 bg-washi-50/60 min-h-[58px] transition-all">
+              <div class="w-9 h-9 rounded-lg bg-washi-200/60 flex items-center justify-center text-washi-800/50 text-xs font-mono shrink-0">
+                1
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-washi-800/70">Primary Color</p>
+                <p class="text-[11px] text-washi-800/50 truncate">Choose any swatch below</p>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div id="slot-1" class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-washi-300 bg-washi-50/60 min-h-[58px] transition-all">
+              <div class="w-9 h-9 rounded-lg bg-washi-200/60 flex items-center justify-center text-washi-800/50 text-xs font-mono shrink-0">
+                2
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-washi-800/70">Secondary Color (Optional)</p>
+                <p class="text-[11px] text-washi-800/50 truncate">Narrow down pairings</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combination Size & Contrast Filters -->
+        <div class="flex flex-col sm:flex-row lg:flex-col justify-between gap-3 pt-3 lg:pt-0 lg:pl-5 lg:border-l border-washi-200 shrink-0">
+          <div>
+            <span class="block text-xs font-mono uppercase tracking-wider text-washi-800/70 mb-1.5">
+              Palette Size
+            </span>
+            <div class="grid grid-cols-4 gap-1.5 bg-washi-100 p-1 rounded-xl">
+              <button data-size="all" class="size-filter-btn active py-1.5 px-2 text-xs font-medium rounded-lg bg-white text-washi-900 shadow-sm transition-all cursor-pointer">All</button>
+              <button data-size="2" class="size-filter-btn py-1.5 px-2 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">Duo (2)</button>
+              <button data-size="3" class="size-filter-btn py-1.5 px-2 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">Trio (3)</button>
+              <button data-size="4" class="size-filter-btn py-1.5 px-2 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">Quartet (4)</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <label for="wcag-toggle" class="text-xs font-medium text-washi-800 flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="wcag-toggle" class="rounded border-washi-300 text-washi-900 focus:ring-washi-900 cursor-pointer">
+              <span>WCAG AA Contrast Only (≥ 4.5)</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Proportional Split Visualizer (80 / 10 / 5 / 2.5 / 2.5%) -->
+    <section id="split-visualizer-section" class="bg-white rounded-2xl border border-washi-200 p-4 sm:p-6 shadow-sm mb-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-washi-200">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-washi-100 text-washi-800">
+              Proportional Study
+            </span>
+            <span id="viz-combo-label" class="text-xs font-mono text-washi-800/70">Combination No. 1</span>
+          </div>
+          <h2 class="font-serif text-xl sm:text-2xl font-semibold text-washi-900 mt-1">
+            80 / 10 / 5 / 2.5 / 2.5% Split Visualizer
+          </h2>
+          <p class="text-xs text-washi-800/70 mt-0.5">
+            5-color hierarchical breakdown (derived with tonal accents for 2–4 color plates). Rotate roles or switch display modes.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Display Mode Selector -->
+          <div class="inline-flex bg-washi-100 p-1 rounded-xl border border-washi-200/70">
+            <button data-viz-mode="bands" class="viz-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-white text-washi-900 shadow-sm transition-all cursor-pointer">
+              Proportional Bands
+            </button>
+            <button data-viz-mode="editorial" class="viz-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">
+              Editorial UI
+            </button>
+            <button data-viz-mode="bento" class="viz-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-washi-800/70 hover:text-washi-900 transition-all cursor-pointer">
+              Modular Grid
+            </button>
+          </div>
+
+          <button id="viz-rotate-btn" class="px-3 py-2 rounded-xl border border-washi-200 bg-washi-50 hover:bg-washi-100 text-xs font-medium text-washi-900 transition-colors cursor-pointer flex items-center gap-1.5" title="Shift which color holds the 80% dominant area">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Rotate 80%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Area -->
+      <div id="viz-stage" class="mt-5">
+        <!-- Rendered dynamically by renderSplitVisualizer() -->
+      </div>
+
+      <!-- 5-Slot Role Legend -->
+      <div id="viz-legend" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 pt-4 border-t border-washi-100">
+        <!-- 80%, 10%, 5%, 2.5%, 2.5% swatches injected here -->
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace: Swatch Picker + Combinations Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Panel: Swatch Index (5 cols on lg) -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl border border-washi-200 p-4 sm:p-5 shadow-sm lg:sticky lg:top-24">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="font-serif text-xl font-semibold text-washi-900">Swatch Index</h2>
+          <span id="swatch-count" class="text-xs font-mono text-washi-800/70">159 colors</span>
+        </div>
+
+        <!-- Search & Swatch Book Filter -->
+        <div class="space-y-2.5 mb-4">
+          <div class="relative">
+            <input
+              type="text"
+              id="swatch-search"
+              placeholder="Search pigment name or #hex…"
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-washi-200 bg-washi-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-washi-900/20 focus:border-washi-900 transition-all"
+            />
+            <svg class="w-4 h-4 text-washi-800/50 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Swatch Chapter Tabs -->
+          <select id="book-filter" class="w-full text-xs font-medium py-2 px-3 rounded-xl border border-washi-200 bg-washi-50/70 text-washi-900 focus:outline-none focus:border-washi-900 cursor-pointer">
+            <option value="all">All Swatch Chapters (Books 1–6)</option>
+            <option value="1">Book 1: Pinks, Reds & Red-Purples</option>
+            <option value="2">Book 2: Yellows, Oranges, Ochres & Browns</option>
+            <option value="3">Book 3: Yellow-Greens & Greens</option>
+            <option value="4">Book 4: Blue-Greens, Cyans & Blues</option>
+            <option value="5">Book 5: Lavenders, Violets & Purples</option>
+            <option value="6">Book 6: Neutrals & Achromatics</option>
+          </select>
+
+          <!-- Co-occurrence helper banner when 1 color is selected -->
+          <div id="cooccurrence-hint" class="hidden text-[11px] bg-washi-100/90 text-washi-800 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+            <span>Highlighting colors paired with <strong id="hint-color-name"></strong></span>
+            <label class="inline-flex items-center gap-1 cursor-pointer shrink-0 font-medium">
+              <input type="checkbox" id="compatible-only-toggle" checked class="rounded border-washi-300 text-washi-900 cursor-pointer">
+              <span>Compatible only</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Swatch Grid -->
+        <div id="swatch-grid" class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 gap-2 max-h-[54vh] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+
+      <!-- Right Panel: Matching Combinations (7 cols on lg) -->
+      <section class="lg:col-span-7">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <div>
+            <h2 id="results-heading" class="font-serif text-2xl font-semibold text-washi-900">
+              All Combinations
+            </h2>
+            <p id="results-subheading" class="text-xs text-washi-800/70">
+              Showing plates from Vol. 1 (Haishoku Sōkan)
+            </p>
+          </div>
+          <span id="combo-count" class="text-xs font-mono px-2.5 py-1 rounded-full bg-washi-200/70 text-washi-900 font-medium">
+            0 plates
+          </span>
+        </div>
+
+        <!-- Combinations List -->
+        <div id="combinations-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-washi-200 p-10 text-center">
+          <p class="font-serif text-xl text-washi-900 mb-1">No matching plates found</p>
+          <p class="text-xs text-washi-800/70 max-w-sm mx-auto mb-4">
+            Try clearing one of your selected colors or resetting the palette size and contrast filters.
+          </p>
+          <button id="empty-reset-btn" class="text-xs font-medium px-4 py-2 rounded-xl bg-washi-900 text-washi-50 hover:bg-washi-800 transition-colors cursor-pointer">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-washi-900 text-washi-50 text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <span id="toast-swatch" class="w-3 h-3 rounded-full border border-white/30"></span>
+      <span id="toast-message">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Combination Detail & Token Export Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-washi-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-washi-200 max-w-lg w-full p-5 sm:p-6 shadow-xl relative">
+      <button id="close-modal-btn" class="absolute top-4 right-4 p-2 rounded-lg text-washi-800/60 hover:text-washi-900 hover:bg-washi-100 cursor-pointer" aria-label="Close modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="mb-4">
+        <span id="modal-badge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-washi-100 text-washi-800">
+          Combination #1
+        </span>
+        <h3 id="modal-title" class="font-serif text-2xl font-semibold text-washi-900 mt-1">
+          Plate Details
+        </h3>
+      </div>
+
+      <!-- Large Color Strips -->
+      <div id="modal-swatches" class="h-28 rounded-xl overflow-hidden flex swatch-shadow mb-4"></div>
+
+      <!-- Color Breakdown -->
+      <div id="modal-color-list" class="space-y-2 mb-5"></div>
+
+      <!-- CSS Variables Export -->
+      <div class="bg-washi-50 rounded-xl p-3 border border-washi-200">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-washi-800/70">CSS Custom Properties</span>
+          <button id="copy-css-btn" class="text-xs font-medium text-washi-900 hover:underline cursor-pointer">
+            Copy CSS
+          </button>
+        </div>
+        <pre id="modal-css-code" class="text-[11px] font-mono text-washi-800 overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "sanzo-wada-color-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/**/*.test.mjs",
+    "verify:protocol": "node .agent/scripts/protocol-enforcer.mjs",
+    "map": "node scripts/update-map.mjs",
+    "deploy:cf": "node scripts/build.mjs && npx.cmd wrangler pages deploy dist --project-name sanzo-wada-color-explorer"
+  }
+}
