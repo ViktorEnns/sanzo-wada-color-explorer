@@ -1,0 +1,11 @@
+- Work strictly in English (`en`).
+- Preserve the existing UI design, layout, typography, and Tailwind styling unless explicitly asked to change them.
+- Always pass `Model: "flash"` or `"flash_lite"` to `invoke_subagent`; never inherit the orchestrator model.
+- Verification gate: run `npm.cmd run verify:protocol` (SHA-256 cached tests + RTK trimming) and `npm.cmd run map`.
+- Available Workflows & Skills:
+  - `.agent/skills/code-changes/SKILL.md` — surgical diffs, <=50-line functions, orphan hygiene, TDD, and verification.
+  - `.agent/skills/orchestration-routing/SKILL.md` — `run_workflow` fan-outs and local `qwen3.8:27b-q8_0` offload.
+  - `.agent/skills/architecture-mapper/SKILL.md` — regenerate `docs/architecture/DEPENDENCY_GRAPH.md` via `npm.cmd run map`.
+  - `.agent/skills/compact/SKILL.md` & `.agent/skills/continue/SKILL.md` — flush/hydrate `.agent/handover.md`.
+  - `.agent/skills/push/SKILL.md` — verify, build, commit explicitly, push to `origin main`, and deploy to Cloudflare Pages.
+  - `.agent/skills/skill-harvester/SKILL.md` — harvest reusable patterns and record `docs/LESSONS_LEARNED.md`.

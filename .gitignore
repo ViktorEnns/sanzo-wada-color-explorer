@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Runtime caches & telemetry
+.agent/cache/
+
+# Cloudflare Wrangler
+.wrangler/
+
+# Environment & logs
+.env
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db
